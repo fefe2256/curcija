@@ -1,0 +1,2167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Curcija S.A. — Informe Condensado</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap');
+
+:root {
+  --bg: #f2f0eb;
+  --surface: #fafaf8;
+  --surface2: #eceae3;
+  --border: #d4d1c7;
+  --border-strong: #9e9b92;
+  --text: #1c1b18;
+  --text2: #6b6860;
+  --text3: #a09d96;
+  --accent: #bf4a0a;
+  --accent-light: #fdf0ea;
+  --accent-border: #e8956a;
+  --green: #2a6b38;
+  --green-bg: #edf5f0;
+  --yellow: #7a5f00;
+  --yellow-bg: #fdf8e6;
+  --mono: 'DM Mono', monospace;
+  --sans: 'DM Sans', sans-serif;
+  --radius: 3px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 0 0 1px rgba(0,0,0,0.04);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+/* LAYOUT */
+.app { display: flex; flex-direction: column; min-height: 100vh; }
+
+header {
+  background: var(--text);
+  color: var(--bg);
+  padding: 0 24px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 2px solid var(--accent);
+}
+
+.logo {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-dot {
+  width: 8px; height: 8px;
+  background: var(--accent);
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.header-right {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text3);
+  letter-spacing: 0.05em;
+}
+
+/* STEPS NAV */
+.steps-nav {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0;
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.steps-nav::-webkit-scrollbar { display: none; }
+
+.step-tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 18px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text3);
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  white-space: nowrap;
+  transition: color 0.15s, border-color 0.15s;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  min-height: 52px;
+  background: var(--surface);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  flex-shrink: 0;
+}
+
+.step-tab:hover { color: var(--text); }
+.step-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+.step-tab.done { color: var(--green); }
+.step-tab.done .step-num { background: var(--green); color: white; }
+
+.step-num {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: var(--surface2);
+  color: var(--text2);
+  font-size: 10px;
+  font-weight: 600;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+.step-tab.active .step-num { background: var(--accent); color: white; }
+
+/* MAIN CONTENT */
+.main { flex: 1; padding: 28px 24px; max-width: 900px; margin: 0 auto; width: 100%; }
+
+/* PANELS */
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* SECTION CARDS */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+
+.card-header {
+  padding: 12px 16px;
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.card-title {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text2);
+}
+
+.card-body { padding: 16px; }
+
+/* UPLOAD ZONE */
+.upload-zone {
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius);
+  padding: 32px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  background: var(--surface);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  position: relative;
+}
+
+.upload-zone:hover, .upload-zone.drag { border-color: var(--accent); background: var(--accent-light); }
+.upload-zone input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.upload-icon {
+  font-size: 28px;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.upload-label {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text2);
+  letter-spacing: 0.04em;
+}
+
+.upload-hint {
+  font-size: 11px;
+  color: var(--text3);
+  margin-top: 4px;
+}
+
+.upload-success {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--green-bg);
+  border: 1px solid #b0d4ba;
+  border-radius: var(--radius);
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--green);
+  margin-top: 10px;
+}
+
+/* FORM GRID */
+.form-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.form-grid-2 { grid-template-columns: 1fr 1fr; }
+.form-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+/* FOOTER */
+.app-footer {
+  background: var(--text);
+  color: var(--text3);
+  text-align: center;
+  padding: 10px 24px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  border-top: 1px solid #2a2927;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.app-footer span { color: var(--accent); }
+.mobile-nav {
+  display: none;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 16px;
+}
+
+.mobile-nav select {
+  width: 100%;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 500;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  color: var(--text);
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23a09d96' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 36px;
+}
+
+.desktop-nav { display: flex; }
+
+@media (max-width: 600px) {
+  .mobile-nav { display: block; }
+  .desktop-nav { display: none; }
+  .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; }
+  .form-field.span2, .form-field.span3 { grid-column: span 1; }
+  .main { padding: 12px; }
+  .card-body { padding: 12px; }
+  .upload-zone { padding: 24px 16px; }
+  .btn { padding: 12px 16px; font-size: 11px; touch-action: manipulation; }
+  .actions { flex-direction: column; }
+  .actions .btn { width: 100%; justify-content: center; }
+  .photo-grid { grid-template-columns: 1fr 1fr !important; }
+  .data-table { font-size: 11px; }
+  .data-table th, .data-table td { padding: 8px 6px; }
+  .ct-inline-input { font-size: 14px; padding: 8px 6px; }
+  .ct-tab { padding: 10px 12px; font-size: 11px; }
+  header { padding: 0 12px; }
+  .logo { font-size: 11px; }
+  .header-right { display: none; }
+  .stats-row { grid-template-columns: 1fr 1fr; }
+}
+
+.form-field { display: flex; flex-direction: column; gap: 4px; }
+.form-field.span2 { grid-column: span 2; }
+.form-field.span3 { grid-column: span 3; }
+
+label {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text3);
+}
+
+input[type=text], input[type=number], input[type=time], input[type=date], select, textarea {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px 10px;
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--text);
+  width: 100%;
+  transition: border-color 0.15s;
+  -webkit-appearance: none;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
+input.auto-filled { background: var(--green-bg); border-color: #b0d4ba; }
+
+textarea { resize: vertical; min-height: 70px; }
+
+/* CONTAINER TABS */
+.container-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.ct-tab {
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  font-family: var(--mono);
+  font-size: 11px;
+  cursor: pointer;
+  background: var(--surface);
+  color: var(--text2);
+  transition: all 0.12s;
+}
+
+.ct-tab:hover { border-color: var(--accent); color: var(--accent); }
+.ct-tab.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+.ct-tab.ready { border-color: var(--green); color: var(--green); }
+
+/* PHOTO GRID */
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.photo-slot {
+  aspect-ratio: 4/3;
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.15s;
+  background: var(--bg);
+}
+
+.photo-slot:hover { border-color: var(--accent); }
+.photo-slot input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+.photo-slot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+.photo-slot-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  text-align: center;
+  color: var(--text3);
+  line-height: 1.4;
+  padding: 4px;
+}
+
+.photo-slot-icon { font-size: 20px; margin-bottom: 4px; }
+
+.photo-remove {
+  position: absolute;
+  top: 4px; right: 4px;
+  width: 20px; height: 20px;
+  background: rgba(0,0,0,0.6);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  font-size: 11px;
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+.photo-slot:hover .photo-remove { display: flex; }
+
+/* QUALITY FIELDS */
+.quality-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  gap: 12px;
+}
+
+.quality-field:last-child { border-bottom: none; }
+
+.quality-field label {
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  text-transform: none;
+  letter-spacing: 0;
+  flex: 1;
+  min-width: 0;
+}
+
+.quality-field input {
+  width: 90px;
+  min-width: 70px;
+  flex-shrink: 0;
+  text-align: right;
+  font-family: var(--mono);
+}
+
+.quality-unit {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text3);
+  margin-left: 4px;
+  width: 16px;
+  flex-shrink: 0;
+}
+
+.quality-row { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+
+/* TABLE */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.data-table th {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text3);
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface2);
+}
+
+.data-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+}
+
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: var(--surface2); }
+
+/* BADGES */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.badge-green { background: var(--green-bg); color: var(--green); }
+.badge-yellow { background: var(--yellow-bg); color: var(--yellow); }
+.badge-accent { background: var(--accent-light); color: var(--accent); }
+
+/* BUTTONS */
+.btn {
+  padding: 9px 18px;
+  border-radius: var(--radius);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.12s;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+
+.btn-primary:hover { background: #a33e08; }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text2);
+  border-color: var(--border);
+}
+
+.btn-ghost:hover { border-color: var(--text); color: var(--text); }
+
+.btn-green {
+  background: var(--green);
+  color: white;
+  border-color: var(--green);
+}
+
+.btn-green:hover { background: #22562e; }
+
+.btn-sm { padding: 6px 12px; font-size: 10px; }
+
+.actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+
+/* SEALS */
+.seal-input {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.seal-digit {
+  width: 100%;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 14px;
+  padding: 8px 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+.seal-digit:focus { outline: none; border-color: var(--accent); background: var(--surface); }
+
+/* DIVIDER */
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 16px 0;
+}
+
+/* INFO BOX */
+.info-box {
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  font-size: 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.info-box-yellow { background: var(--yellow-bg); color: var(--yellow); border: 1px solid #e6d48a; }
+.info-box-green { background: var(--green-bg); color: var(--green); border: 1px solid #b0d4ba; }
+
+/* SUMMARY STAT */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.stat-box {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+}
+
+.stat-val {
+  font-family: var(--mono);
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.stat-lbl {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text3);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+/* PAGE TITLE */
+.page-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.page-sub {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text3);
+  letter-spacing: 0.04em;
+  margin-bottom: 20px;
+}
+
+/* QUALITY TABLE for maiz */
+.q-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+.q-table th, .q-table td {
+  border: 1px solid var(--border);
+  padding: 6px 10px;
+  font-size: 12px;
+  text-align: center;
+}
+.q-table th { background: var(--surface2); font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
+.q-table input { border: none; background: transparent; text-align: center; font-family: var(--mono); font-size: 12px; width: 60px; padding: 2px; }
+.q-table input:focus { outline: none; background: var(--accent-light); border-radius: 2px; }
+
+/* SPINNER */
+.spinner {
+  display: inline-block;
+  width: 14px; height: 14px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* TOAST */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--text);
+  color: var(--bg);
+  padding: 12px 18px;
+  border-radius: var(--radius);
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  z-index: 999;
+  border-left: 3px solid var(--accent);
+  transform: translateY(80px);
+  opacity: 0;
+  transition: all 0.25s;
+  max-width: 280px;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+
+/* SCROLL TOP */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+.ct-inline-input {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  padding: 5px 7px;
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--text);
+  width: 100%;
+  transition: border-color 0.15s, background 0.15s;
+}
+.ct-inline-input:hover { border-color: var(--border); background: var(--bg); }
+.ct-inline-input:focus { outline: none; border-color: var(--accent); background: var(--surface); }
+.ct-inline-input.auto-filled { background: var(--green-bg); border-color: #b0d4ba; }
+.ct-inline-input.auto-filled:focus { background: var(--surface); border-color: var(--accent); }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+<header>
+  <div class="logo">
+    <span class="logo-dot"></span>
+    Curcija S.A. — Informe Condensado
+  </div>
+  <div class="header-right" id="headerLot">Sin lote cargado</div>
+</header>
+
+<!-- Mobile nav: select dropdown -->
+<div class="mobile-nav">
+  <select id="mobile-step-select" onchange="goStep(parseInt(this.value))">
+    <option value="0">1 — Orden de Carga</option>
+    <option value="1">2 — Transportistas</option>
+    <option value="2">3 — Calidad</option>
+    <option value="3">4 — Despacho & Fotos</option>
+    <option value="4">5 — Exportar PDF</option>
+  </select>
+</div>
+
+<!-- Desktop nav: tabs -->
+<nav class="steps-nav desktop-nav" id="steps-nav">
+  <div class="step-tab active" id="tab0" data-step="0"><span class="step-num">1</span> Orden de Carga</div>
+  <div class="step-tab" id="tab1" data-step="1"><span class="step-num">2</span> Transportistas</div>
+  <div class="step-tab" id="tab2" data-step="2"><span class="step-num">3</span> Calidad</div>
+  <div class="step-tab" id="tab3" data-step="3"><span class="step-num">4</span> Despacho & Fotos</div>
+  <div class="step-tab" id="tab4" data-step="4"><span class="step-num">5</span> Exportar PDF</div>
+</nav>
+
+<main class="main">
+
+<!-- ===== STEP 1: ORDEN DE CARGA ===== -->
+<div class="panel active" id="panel0">
+  <div class="page-title">Orden de Carga</div>
+  <div class="page-sub">Subí el Excel de la orden o completá los datos manualmente</div>
+
+  <div class="card">
+    <div class="card-header"><span class="card-title">Importar Excel</span></div>
+    <div class="card-body">
+      <div class="upload-zone" id="zone-orden"
+           ondragover="event.preventDefault();this.classList.add('drag')"
+           ondragleave="this.classList.remove('drag')"
+           ondrop="handleDrop(event,'orden')">
+        <input type="file" id="file-orden" accept=".xlsx,.xls" onchange="loadOrden(this.files[0])"/>
+        <span class="upload-icon">📋</span>
+        <div class="upload-label">Arrastrá o hacé clic para subir la Orden de Carga</div>
+        <div class="upload-hint">Formatos: .xlsx, .xls</div>
+      </div>
+      <div id="orden-ok" style="display:none" class="upload-success">✓ <span id="orden-filename"></span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Datos del Lote</span>
+      <span class="badge badge-yellow" id="badge-producto">Sin producto</span>
+    </div>
+    <div class="card-body">
+      <div class="form-grid form-grid-3">
+        <div class="form-field">
+          <label>Nro Orden de Carga</label>
+          <input type="text" id="f-orden" placeholder="4145"/>
+        </div>
+        <div class="form-field">
+          <label>Lot Number</label>
+          <input type="text" id="f-lot" placeholder="4077"/>
+        </div>
+        <div class="form-field">
+          <label>Nº REF</label>
+          <input type="text" id="f-ref" placeholder="15391677"/>
+        </div>
+        <div class="form-field span2">
+          <label>Mercadería / Producto</label>
+          <input type="text" id="f-producto" placeholder="GREEN PEAS" oninput="updateQualityTemplate()"/>
+        </div>
+        <div class="form-field">
+          <label>Cantidad Contenedores</label>
+          <input type="number" id="f-numct" placeholder="5" min="1" max="20" oninput="updateContainerCount()"/>
+        </div>
+        <div class="form-field">
+          <label>Bolsas x Contenedor</label>
+          <input type="number" id="f-bags" placeholder="1250"/>
+        </div>
+        <div class="form-field">
+          <label>KG / Bolsa</label>
+          <input type="number" id="f-kgbag" placeholder="20"/>
+        </div>
+        <div class="form-field">
+          <label>KG Netos x FCL</label>
+          <input type="text" id="f-kgnet" placeholder="25.000"/>
+        </div>
+        <div class="form-field span2">
+          <label>Packing</label>
+          <input type="text" id="f-packing" placeholder="POLIPROPYLENE 220 KGS"/>
+        </div>
+        <div class="form-field">
+          <label>Procedencia / Planta</label>
+          <input type="text" id="f-planta" placeholder="CURCIJA FACILITY - SAG"/>
+        </div>
+        <div class="form-field span3"><div class="divider"></div></div>
+        <div class="form-field">
+          <label>Buque / Vessel</label>
+          <input type="text" id="f-vessel" placeholder="MSC CHLOE"/>
+        </div>
+        <div class="form-field">
+          <label>Booking Nº</label>
+          <input type="text" id="f-booking" placeholder="31752142"/>
+        </div>
+        <div class="form-field">
+          <label>Línea Marítima</label>
+          <input type="text" id="f-linea" placeholder="MSC"/>
+        </div>
+        <div class="form-field">
+          <label>Destino</label>
+          <input type="text" id="f-destino" placeholder="DAKAR SENEGAL"/>
+        </div>
+        <div class="form-field">
+          <label>Terminal Port</label>
+          <input type="text" id="f-port" placeholder="EXOLGAN"/>
+        </div>
+        <div class="form-field">
+          <label>Fecha Tope de Carga</label>
+          <input type="date" id="f-fecha"/>
+        </div>
+        <div class="form-field span3">
+          <label>Observaciones</label>
+          <textarea id="f-obs" placeholder="Libre de insectos, enviar bolsas vacías..."></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-primary" onclick="saveOrden()">Guardar y continuar →</button>
+  </div>
+</div>
+
+<!-- ===== STEP 2: TRANSPORTISTAS ===== -->
+<div class="panel" id="panel1">
+  <div class="page-title">Transportistas</div>
+  <div class="page-sub">Subí el Excel de choferes asignados al lote</div>
+
+  <div class="card">
+    <div class="card-header"><span class="card-title">Importar Excel de Choferes</span></div>
+    <div class="card-body">
+      <div class="upload-zone" id="zone-choferes"
+           ondragover="event.preventDefault();this.classList.add('drag')"
+           ondragleave="this.classList.remove('drag')"
+           ondrop="handleDrop(event,'choferes')">
+        <input type="file" id="file-choferes" accept=".xlsx,.xls" onchange="loadChoferes(this.files[0])"/>
+        <span class="upload-icon">🚛</span>
+        <div class="upload-label">Arrastrá o hacé clic para subir la lista de choferes</div>
+        <div class="upload-hint">Formatos: .xlsx, .xls</div>
+      </div>
+      <div id="choferes-ok" style="display:none" class="upload-success">✓ <span id="choferes-filename"></span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Choferes asignados</span>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span class="badge badge-green" id="badge-choferes">0 registros</span>
+        <button class="btn btn-ghost btn-sm" onclick="addChoferRow()">+ Agregar fila</button>
+      </div>
+    </div>
+    <div class="card-body" style="padding:0;overflow-x:auto">
+      <table class="data-table" id="table-choferes">
+        <thead>
+          <tr>
+            <th style="min-width:160px">Contenedor</th>
+            <th style="min-width:180px">Chofer</th>
+            <th style="min-width:110px">DNI</th>
+            <th style="min-width:110px">Tractor</th>
+            <th style="min-width:110px">Semi</th>
+            <th style="min-width:90px">Tara (kg)</th>
+            <th style="min-width:110px">Precinto</th>
+            <th style="min-width:40px"></th>
+          </tr>
+        </thead>
+        <tbody id="tbody-choferes"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-ghost" onclick="goStep(0)">← Atrás</button>
+    <button class="btn btn-primary" onclick="saveChoferes()">Guardar y continuar →</button>
+  </div>
+</div>
+
+<!-- ===== STEP 3: CALIDAD ===== -->
+<div class="panel" id="panel2">
+  <div class="page-title">Reporte de Calidad</div>
+  <div class="page-sub">Completá los datos de calidad por contenedor</div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-header"><span class="card-title">Template de Calidad</span></div>
+    <div class="card-body">
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;padding:10px 16px;border:1px solid var(--border);border-radius:var(--radius);flex:1;min-width:160px;transition:all 0.15s" id="tmpl-label-arvejas">
+          <input type="radio" name="qualityTemplate" value="arvejas" onchange="changeQualityTemplate('arvejas')" checked style="accent-color:var(--accent);width:16px;height:16px"/>
+          <div>
+            <div style="font-family:var(--mono);font-size:12px;font-weight:500;color:var(--text)">Template 1</div>
+            <div style="font-size:11px;color:var(--text3);margin-top:2px">Total Defects · Split Grains · Other Color</div>
+          </div>
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;padding:10px 16px;border:1px solid var(--border);border-radius:var(--radius);flex:1;min-width:160px;transition:all 0.15s" id="tmpl-label-maiz">
+          <input type="radio" name="qualityTemplate" value="maiz" onchange="changeQualityTemplate('maiz')" style="accent-color:var(--accent);width:16px;height:16px"/>
+          <div>
+            <div style="font-family:var(--mono);font-size:12px;font-weight:500;color:var(--text)">Template 2</div>
+            <div style="font-size:11px;color:var(--text3);margin-top:2px">Size · Expansion · Moisture · Explosion</div>
+          </div>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div class="container-tabs" id="ct-tabs-quality"></div>
+  <div id="quality-forms"></div>
+
+  <div class="actions">
+    <button class="btn btn-ghost" onclick="goStep(1)">← Atrás</button>
+    <button class="btn btn-primary" onclick="saveQuality()">Guardar y continuar →</button>
+  </div>
+</div>
+
+<!-- ===== STEP 4: DESPACHO & FOTOS ===== -->
+<div class="panel" id="panel3">
+  <div class="page-title">Despacho & Fotos</div>
+  <div class="page-sub">Completá los datos de despacho y subí las fotos por contenedor</div>
+
+  <div class="container-tabs" id="ct-tabs-despacho"></div>
+
+  <div id="despacho-forms"></div>
+
+  <div class="actions">
+    <button class="btn btn-ghost" onclick="goStep(2)">← Atrás</button>
+    <button class="btn btn-primary" onclick="saveDespacho()">Guardar y continuar →</button>
+  </div>
+</div>
+
+<!-- ===== STEP 5: EXPORTAR PDF ===== -->
+<div class="panel" id="panel4">
+  <div class="page-title">Exportar PDF</div>
+  <div class="page-sub">Revisá el resumen y generá el PDF por contenedor</div>
+
+  <div class="stats-row" id="summary-stats"></div>
+
+  <div class="card">
+    <div class="card-header"><span class="card-title">Contenedores del Lote</span></div>
+    <div class="card-body" style="padding:0">
+      <table class="data-table" id="summary-table">
+        <thead>
+          <tr>
+            <th>Contenedor</th>
+            <th>Chofer</th>
+            <th>Carga</th>
+            <th>Net KG</th>
+            <th>Defectos</th>
+            <th>Fotos</th>
+            <th>Estado</th>
+            <th>PDF</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-summary"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-ghost" onclick="goStep(3)">← Atrás</button>
+    <button class="btn btn-green" onclick="exportAllPDFs()">⬇ Descargar todos los PDFs</button>
+  </div>
+</div>
+
+</main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<footer class="app-footer">
+  Developed by <a href="https://www.quarksalchemist.com" target="_blank" style="color:var(--accent);text-decoration:none;letter-spacing:0.06em">Quarks Alchemist</a> &nbsp;·&nbsp; Curcija S.A. © 2026
+</footer>
+
+<script>
+// ========================
+// STATE
+// ========================
+const state = {
+  orden: {},
+  containers: [], // [{id, chofer, dni, tractor, semi, tara, precinto, quality:{}, despacho:{horStart,horEnd,sealCurcija,sealAduana,fumigated,photos:{vacioExt,vacioInt,cargaFront,cargaSide,precinto,sample}}}]
+  qualityTemplate: 'arvejas', // 'arvejas' | 'maiz' | 'custom'
+  currentCtIdx: 0,
+};
+
+// ========================
+// STEP NAVIGATION
+// ========================
+let currentStep = 0;
+
+function goStep(n) {
+  // Hide all panels explicitly
+  for (let i = 0; i < 5; i++) {
+    const panel = document.getElementById('panel' + i);
+    const tab = document.getElementById('tab' + i);
+    if (panel) panel.style.display = 'none';
+    if (tab) tab.classList.remove('active');
+  }
+  // Show target panel
+  const target = document.getElementById('panel' + n);
+  const targetTab = document.getElementById('tab' + n);
+  if (target) target.style.display = 'block';
+  if (targetTab) targetTab.classList.add('active');
+  currentStep = n;
+
+  // Sync mobile select
+  const sel = document.getElementById('mobile-step-select');
+  if (sel) sel.value = n;
+
+  // Scroll to top of content
+  window.scrollTo(0, 0);
+
+  if (n === 1) initChoferesTable();
+  if (n === 2) renderQualityForms();
+  if (n === 3) renderDespachoForms();
+  if (n === 4) renderSummary();
+}
+
+function initChoferesTable() {
+  // Make sure containers are initialized from orden
+  const n = parseInt(document.getElementById('f-numct').value) || 1;
+  while (state.containers.length < n) {
+    state.containers.push({ id:'', chofer:'', dni:'', tractor:'', semi:'', tara:'', precinto:'', telefono:'', quality:{}, despacho:{ horStart:'', horEnd:'', sealCurcija:'', sealAduana:'', fumigated:'SI', truckGross:'', truckTare:'', fechaCarga:'', fechaVacio:'', photos:{} } });
+  }
+  rebuildChoferesTable();
+}
+
+// ========================
+// DRAG & DROP
+// ========================
+function handleDrop(e, type) {
+  e.preventDefault();
+  document.getElementById('zone-' + (type==='orden'?'orden':'choferes')).classList.remove('drag');
+  const f = e.dataTransfer.files[0];
+  if (!f) return;
+  if (type === 'orden') loadOrden(f);
+  else loadChoferes(f);
+}
+
+// ========================
+// STEP 1 — ORDEN DE CARGA
+// ========================
+function loadOrden(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const wb = XLSX.read(e.target.result, {type:'array'});
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    const rows = XLSX.utils.sheet_to_json(ws, {header:1, defval:''});
+
+    // Parse the Curcija orden de carga format
+    let data = {};
+    rows.forEach(row => {
+      const joined = row.join('\t');
+      if (joined.includes('ORDEN DE CARGA')) {
+        const m = joined.match(/ORDEN DE CARGA Nro\s+(\d+)/i);
+        if (m) data.orden = m[1];
+      }
+      row.forEach((cell, ci) => {
+        const c = String(cell).trim();
+        if (c === 'MERCADERÍA' || c === 'MERCADERIA') data.producto = String(row[ci+1]||'').trim();
+        if (c === 'CANTIDAD DE CONTENEDORES') { const m = String(row[ci+1]||'').match(/(\d+)/); if(m) data.numct = m[1]; }
+        if (c === 'CANTIDAD DE BOLSAS/TONELAJE') {
+          const v = String(row[ci+1]||'');
+          const mb = v.match(/(\d[\d.]+)\s+BOLSAS/i); if(mb) data.bags = mb[1];
+          const mk = v.match(/(\d[\d.]+)\s+K[sS]/); if(mk) data.kgnet = mk[1];
+        }
+        if (c === 'PROCEDENCIA') data.planta = String(row[ci+1]||'').trim();
+        if (c === 'PACKING') data.packing = String(row[ci+1]||'').trim().replace(/\s+/g,' ');
+        if (c === 'BUQUE') {
+          const v = String(row[ci+1]||'');
+          const mb = v.match(/BOOK N[°o]?\s*([\d]+)/i); if(mb) data.booking = mb[1];
+          data.vessel = v.split('BOOK')[0].trim();
+        }
+        if (c === 'LINEA MARITIMA' || c === 'LÍNEA MARÍTIMA') data.linea = String(row[ci+1]||'').trim();
+        if (c === 'DESTINO') data.destino = String(row[ci+1]||'').trim();
+        if (c === 'OBSERVACIONES') {
+          const obs = rows.slice(rows.indexOf(row)+1, rows.indexOf(row)+8).map(r=>r.join(' ').trim()).filter(Boolean).join('\n');
+          data.obs = obs;
+        }
+      });
+    });
+
+    // Fill fields
+    if (data.orden) setField('f-orden', data.orden);
+    if (data.producto) setField('f-producto', data.producto);
+    if (data.numct) setField('f-numct', data.numct);
+    if (data.bags) setField('f-bags', data.bags);
+    if (data.kgnet) setField('f-kgnet', data.kgnet);
+    if (data.planta) setField('f-planta', data.planta);
+    if (data.packing) setField('f-packing', data.packing);
+    if (data.vessel) setField('f-vessel', data.vessel.trim());
+    if (data.booking) setField('f-booking', data.booking);
+    if (data.linea) setField('f-linea', data.linea);
+    if (data.destino) setField('f-destino', data.destino);
+    if (data.obs) setField('f-obs', data.obs);
+
+    document.querySelectorAll('#panel0 input, #panel0 textarea').forEach(el => {
+      if (el.value) el.classList.add('auto-filled');
+    });
+
+    document.getElementById('orden-ok').style.display = 'flex';
+    document.getElementById('orden-filename').textContent = file.name;
+    updateQualityTemplate();
+    showToast('Orden de carga importada ✓');
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function setField(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.value = val;
+}
+
+function changeQualityTemplate(tmpl) {
+  state.qualityTemplate = tmpl;
+  // Update label borders
+  document.getElementById('tmpl-label-arvejas').style.borderColor = tmpl === 'arvejas' ? 'var(--accent)' : 'var(--border)';
+  document.getElementById('tmpl-label-maiz').style.borderColor = tmpl === 'maiz' ? 'var(--accent)' : 'var(--border)';
+  // Regenerate all quality forms with new template
+  saveCurrentQualityTab();
+  state.containers.forEach(ct => ct.quality = {});
+  renderQualityForms();
+}
+
+function updateQualityTemplate() {
+  const prod = (document.getElementById('f-producto').value || '').toLowerCase();
+  let tmpl = 'arvejas';
+  if (prod.includes('maiz') || prod.includes('maíz') || prod.includes('pisingallo') || prod.includes('corn')) {
+    tmpl = 'maiz';
+  }
+  state.qualityTemplate = tmpl;
+  // Sync radio buttons if already rendered
+  const radios = document.querySelectorAll('input[name="qualityTemplate"]');
+  radios.forEach(r => { r.checked = r.value === tmpl; });
+  const badge = document.getElementById('badge-producto');
+  if (badge) badge.textContent = document.getElementById('f-producto').value || 'Sin producto';
+  const notice = document.getElementById('quality-template-name');
+  if (notice) notice.textContent = tmpl === 'maiz' ? 'Maíz Pisingallo' : 'Arvejas / Green Peas';
+}
+
+function updateContainerCount() {
+  const n = parseInt(document.getElementById('f-numct').value) || 0;
+  // Initialize containers if needed
+  while (state.containers.length < n) {
+    state.containers.push({ id:'', chofer:'', dni:'', tractor:'', semi:'', tara:'', precinto:'', quality:{}, despacho:{ horStart:'', horEnd:'', sealCurcija:'', sealAduana:'', fumigated:true, photos:{} } });
+  }
+  state.containers = state.containers.slice(0, n);
+}
+
+function saveOrden() {
+  const n = parseInt(document.getElementById('f-numct').value) || 0;
+  if (!n) { showToast('Ingresá la cantidad de contenedores'); return; }
+
+  state.orden = {
+    orden: document.getElementById('f-orden').value,
+    lot: document.getElementById('f-lot').value,
+    ref: document.getElementById('f-ref').value,
+    producto: document.getElementById('f-producto').value,
+    numct: n,
+    bags: document.getElementById('f-bags').value,
+    kgbag: document.getElementById('f-kgbag').value,
+    kgnet: document.getElementById('f-kgnet').value,
+    packing: document.getElementById('f-packing').value,
+    planta: document.getElementById('f-planta').value,
+    vessel: document.getElementById('f-vessel').value,
+    booking: document.getElementById('f-booking').value,
+    linea: document.getElementById('f-linea').value,
+    destino: document.getElementById('f-destino').value,
+    port: document.getElementById('f-port').value,
+    fecha: document.getElementById('f-fecha').value,
+    obs: document.getElementById('f-obs').value,
+  };
+
+  updateContainerCount();
+  document.getElementById('headerLot').textContent = `Lote ${state.orden.lot || state.orden.orden} — ${state.orden.producto}`;
+  document.getElementById('tab0').classList.add('done');
+  goStep(1);
+}
+
+// ========================
+// STEP 2 — TRANSPORTISTAS
+// ========================
+function loadChoferes(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const wb = XLSX.read(e.target.result, {type:'array'});
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    const rows = XLSX.utils.sheet_to_json(ws, {header:1, defval:''});
+
+    // Find header row
+    let headerIdx = -1;
+    rows.forEach((row, i) => {
+      if (String(row[0]).toUpperCase().includes('CHOFER')) headerIdx = i;
+    });
+
+    const data = [];
+    if (headerIdx >= 0) {
+      // Map headers
+      const headers = rows[headerIdx].map(h => String(h).toUpperCase().trim());
+      const col = h => headers.indexOf(h);
+
+      for (let i = headerIdx + 1; i < rows.length; i++) {
+        const row = rows[i];
+        if (!row[0]) continue;
+        data.push({
+          chofer: String(row[col('CHOFER')]||'').trim(),
+          dni: String(row[col('DNI')]||'').trim(),
+          tractor: String(row[col('PATENTE TRACTOR')]||'').trim(),
+          semi: String(row[col('PATENTE SEMI')]||'').trim(),
+          telefono: String(row[col('TELEFONO')]||'').trim(),
+          tipo: String(row[col('TIPO')]||'').trim(),
+          contenedor: String(row[col('CONTENEDOR')]||'').trim(),
+          booking: String(row[col('BOOKING')]||'').trim(),
+          tara: String(row[col('TARA')]||'').trim(),
+          precinto: String(row[col('PRECINTO')]||'').trim(),
+          id: String(row[col('CONTENEDOR')]||'').trim(),
+        });
+      }
+    }
+
+    // Assign to containers
+    const n = state.containers.length || parseInt(document.getElementById('f-numct').value) || data.length;
+    while (state.containers.length < n) {
+      state.containers.push({ id:'', chofer:'', dni:'', tractor:'', semi:'', tara:'', precinto:'', quality:{}, despacho:{ horStart:'', horEnd:'', sealCurcija:'', sealAduana:'', fumigated:true, photos:{} } });
+    }
+
+    data.forEach((d, i) => {
+      if (i < state.containers.length) {
+        state.containers[i] = { ...state.containers[i], ...d };
+      }
+    });
+
+    renderChoferesTable(data);
+    document.getElementById('choferes-ok').style.display = 'flex';
+    document.getElementById('choferes-filename').textContent = file.name;
+    showToast('Choferes importados ✓');
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function renderChoferesTable(data) {
+  // Sync into state.containers
+  const n = Math.max(data.length, state.containers.length, parseInt(document.getElementById('f-numct').value)||0);
+  while (state.containers.length < n) {
+    state.containers.push({ id:'', chofer:'', dni:'', tractor:'', semi:'', tara:'', precinto:'', telefono:'', quality:{}, despacho:{ horStart:'', horEnd:'', sealCurcija:'', sealAduana:'', fumigated:'SI', truckGross:'', truckTare:'', fechaCarga:'', fechaVacio:'', photos:{} } });
+  }
+  data.forEach((d, i) => {
+    if (i < state.containers.length) Object.assign(state.containers[i], d);
+  });
+  rebuildChoferesTable();
+}
+
+function rebuildChoferesTable() {
+  // Normalize: ensure id is always set from contenedor if missing
+  state.containers.forEach(ct => {
+    if (!ct.id && ct.contenedor) ct.id = ct.contenedor;
+    if (!ct.contenedor && ct.id) ct.contenedor = ct.id;
+  });
+  const tbody = document.getElementById('tbody-choferes');
+  tbody.innerHTML = state.containers.map((ct, i) => `
+    <tr id="ctrow-${i}">
+      <td><input type="text" class="ct-inline-input auto-filled" value="${ct.id||ct.contenedor||''}" placeholder="MSDU 286839-0" onchange="updateCtField(${i},'id',this.value)" style="font-family:var(--mono);font-size:12px"/></td>
+      <td><input type="text" class="ct-inline-input ${ct.chofer?'auto-filled':''}" value="${ct.chofer||''}" placeholder="Apellido, Nombre" onchange="updateCtField(${i},'chofer',this.value)"/></td>
+      <td><input type="text" class="ct-inline-input ${ct.dni?'auto-filled':''}" value="${ct.dni||''}" placeholder="20.226.314" onchange="updateCtField(${i},'dni',this.value)" style="font-family:var(--mono)"/></td>
+      <td><input type="text" class="ct-inline-input ${ct.tractor?'auto-filled':''}" value="${ct.tractor||''}" placeholder="GXS 426" onchange="updateCtField(${i},'tractor',this.value)" style="font-family:var(--mono)"/></td>
+      <td><input type="text" class="ct-inline-input ${ct.semi?'auto-filled':''}" value="${ct.semi||''}" placeholder="JRV 303" onchange="updateCtField(${i},'semi',this.value)" style="font-family:var(--mono)"/></td>
+      <td><input type="number" class="ct-inline-input ${ct.tara?'auto-filled':''}" value="${ct.tara||''}" placeholder="2100" onchange="updateCtField(${i},'tara',this.value)" style="font-family:var(--mono)"/></td>
+      <td><input type="text" class="ct-inline-input ${ct.precinto?'auto-filled':''}" value="${ct.precinto||''}" placeholder="005113" onchange="updateCtField(${i},'precinto',this.value)" style="font-family:var(--mono)"/></td>
+      <td><button onclick="removeChoferRow(${i})" style="background:none;border:none;cursor:pointer;color:var(--text3);font-size:14px;padding:4px" title="Eliminar">✕</button></td>
+    </tr>
+  `).join('');
+  document.getElementById('badge-choferes').textContent = state.containers.length + ' registros';
+}
+
+function updateCtField(idx, key, val) {
+  if (state.containers[idx]) {
+    state.containers[idx][key] = val;
+    // Also sync id to despacho containerId
+    if (key === 'id') state.containers[idx].despacho = state.containers[idx].despacho || {};
+  }
+}
+
+function addChoferRow() {
+  state.containers.push({ id:'', chofer:'', dni:'', tractor:'', semi:'', tara:'', precinto:'', telefono:'', quality:{}, despacho:{ horStart:'', horEnd:'', sealCurcija:'', sealAduana:'', fumigated:'SI', truckGross:'', truckTare:'', fechaCarga:'', fechaVacio:'', photos:{} } });
+  rebuildChoferesTable();
+}
+
+function removeChoferRow(idx) {
+  if (state.containers.length <= 1) { showToast('Debe haber al menos un contenedor'); return; }
+  state.containers.splice(idx, 1);
+  rebuildChoferesTable();
+}
+
+function saveChoferes() {
+  // Read current table values into state
+  document.querySelectorAll('#tbody-choferes tr').forEach((row, i) => {
+    const inputs = row.querySelectorAll('input');
+    if (state.containers[i]) {
+      const ctId = inputs[0].value || state.containers[i].contenedor || '';
+      state.containers[i].id = ctId;
+      state.containers[i].contenedor = ctId;
+      state.containers[i].chofer = inputs[1].value;
+      state.containers[i].dni = inputs[2].value;
+      state.containers[i].tractor = inputs[3].value;
+      state.containers[i].semi = inputs[4].value;
+      state.containers[i].tara = inputs[5].value;
+      state.containers[i].precinto = inputs[6].value;
+    }
+  });
+  document.getElementById('tab1').classList.add('done');
+  updateQualityTemplate();
+  goStep(2);
+}
+
+// ========================
+// STEP 3 — CALIDAD
+// ========================
+function renderQualityForms() {
+  const n = state.containers.length || parseInt(document.getElementById('f-numct').value) || 1;
+  while (state.containers.length < n) {
+    state.containers.push({ id:'', chofer:'', dni:'', tractor:'', semi:'', tara:'', precinto:'', quality:{}, despacho:{ horStart:'', horEnd:'', sealCurcija:'', sealAduana:'', fumigated:true, photos:{} } });
+  }
+
+  // Sync radio buttons and border to current template
+  const tmpl = state.qualityTemplate;
+  document.querySelectorAll('input[name="qualityTemplate"]').forEach(r => { r.checked = r.value === tmpl; });
+  const la = document.getElementById('tmpl-label-arvejas');
+  const lm = document.getElementById('tmpl-label-maiz');
+  if (la) la.style.borderColor = tmpl === 'arvejas' ? 'var(--accent)' : 'var(--border)';
+  if (lm) lm.style.borderColor = tmpl === 'maiz' ? 'var(--accent)' : 'var(--border)';
+
+  // Tabs
+  const tabs = document.getElementById('ct-tabs-quality');
+  tabs.innerHTML = state.containers.map((ct, i) => {
+    const label = ct.id ? `<span style="font-size:9px;opacity:0.7;display:block;line-height:1.2">CONTAINER N°</span>${ct.id}` : `<span style="font-size:9px;opacity:0.7;display:block;line-height:1.2">CONTAINER N°</span>CT-${i+1}`;
+    return `<button class="ct-tab ${i===0?'active':''}" id="qtab-${i}" onclick="switchQualityTab(${i})" style="text-align:left;line-height:1.4">${label}</button>`;
+  }).join('');
+
+  // Forms
+  const forms = document.getElementById('quality-forms');
+  forms.innerHTML = state.containers.map((ct, i) => `
+    <div id="qform-${i}" style="display:${i===0?'block':'none'}">
+      ${renderQualityFields(i)}
+    </div>
+  `).join('');
+}
+
+function switchQualityTab(idx) {
+  saveCurrentQualityTab();
+  state.currentCtIdx = idx;
+  document.querySelectorAll('#ct-tabs-quality .ct-tab').forEach((t,i) => t.classList.toggle('active', i===idx));
+  // Re-render the target form with saved values for that container
+  const form = document.getElementById('qform-'+idx);
+  if (form) form.innerHTML = renderQualityFields(idx);
+  document.querySelectorAll('[id^=qform-]').forEach((f,i) => f.style.display = i===idx?'block':'none');
+}
+
+function saveCurrentQualityTab() {
+  const idx = state.currentCtIdx;
+  const ct = state.containers[idx];
+  if (!ct) return;
+  const form = document.getElementById('qform-'+idx);
+  if (!form) return;
+  if (!ct.quality) ct.quality = {};
+  form.querySelectorAll('[data-qkey]').forEach(el => {
+    if (el.dataset.qkey !== 'qcRows') {
+      ct.quality[el.dataset.qkey] = el.value;
+    }
+  });
+}
+
+function renderQualityFields(idx) {
+  const tmpl = state.qualityTemplate;
+  const ct = state.containers[idx];
+  const q = ct.quality || {};
+
+  if (tmpl === 'maiz') {
+    return `
+      <div class="card">
+        <div class="card-header"><span class="card-title">Quality Report — ${ct.id ? 'Container N° '+ct.id : 'CT-'+(idx+1)}</span></div>
+        <div class="card-body">
+          <div class="quality-field"><label>SIZE</label><div class="quality-row"><input type="number" data-qkey="size" value="${q.size||''}" style="width:90px;text-align:right;font-family:var(--mono)"/><span class="quality-unit"> </span></div></div>
+          <div class="quality-field"><label>STRANGE MATTER</label><div class="quality-row"><input type="number" step="0.01" data-qkey="strangeMatter" value="${q.strangeMatter||''}" style="width:90px;text-align:right;font-family:var(--mono)"/><span class="quality-unit">%</span></div></div>
+          <div class="quality-field"><label>FULLY STAINED GRAINS</label><div class="quality-row"><input type="number" step="0.01" data-qkey="fullStained" value="${q.fullStained||''}" style="width:90px;text-align:right;font-family:var(--mono)"/><span class="quality-unit">%</span></div></div>
+          <div class="quality-field"><label>SLIGHTLY STAINED GRAINS</label><div class="quality-row"><input type="number" step="0.01" data-qkey="slightStained" value="${q.slightStained||''}" style="width:90px;text-align:right;font-family:var(--mono)"/><span class="quality-unit">%</span></div></div>
+          <div class="divider"></div>
+          <div class="quality-field"><label>EXPANSION</label><div class="quality-row"><input type="number" step="0.01" data-qkey="expansion" value="${q.expansion||''}" style="width:90px;text-align:right;font-family:var(--mono)"/><span class="quality-unit"> </span></div></div>
+          <div class="quality-field"><label>MOISTURE</label><div class="quality-row"><input type="number" step="0.1" data-qkey="moisture" value="${q.moisture||''}" style="width:90px;text-align:right;font-family:var(--mono)"/><span class="quality-unit">%</span></div></div>
+          <div class="quality-field"><label>EXPLOSION</label><div class="quality-row"><input type="number" step="0.01" data-qkey="explosion" value="${q.explosion||''}" style="width:90px;text-align:right;font-family:var(--mono)"/><span class="quality-unit">%</span></div></div>
+          <div class="quality-field"><label>SIZE (Units x 10 gr)</label><div class="quality-row"><input type="number" step="0.01" data-qkey="sizeUnits" value="${q.sizeUnits||''}" style="width:90px;text-align:right;font-family:var(--mono)"/><span class="quality-unit"> </span></div></div>
+          <div class="divider"></div>
+          <div style="margin-top:8px">
+            <div style="font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:var(--text3);margin-bottom:8px">Quality Control per 100 Bags</div>
+            <table class="q-table" id="qtable-${idx}">
+              <thead><tr><th>SIZE</th><th>EXPAN.</th></tr></thead>
+              <tbody>${renderQCRows(q.qcRows)}</tbody>
+            </table>
+            <button class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="addQCRow(${idx})">+ Fila</button>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  // Default: arvejas
+  return `
+    <div class="card">
+      <div class="card-header"><span class="card-title">Quality Report — ${ct.id ? 'Container N° '+ct.id : 'CT-'+(idx+1)}</span></div>
+      <div class="card-body">
+        <div class="quality-field">
+          <label>Total Defects</label>
+          <div class="quality-row"><input type="number" step="0.01" data-qkey="totalDefects" value="${q.totalDefects||''}"/><span class="quality-unit">%</span></div>
+        </div>
+        <div class="quality-field">
+          <label>Split Grains</label>
+          <div class="quality-row"><input type="number" step="0.01" data-qkey="splitGrains" value="${q.splitGrains||''}"/><span class="quality-unit">%</span></div>
+        </div>
+        <div class="quality-field">
+          <label>Grains of Another Color</label>
+          <div class="quality-row"><input type="number" step="0.01" data-qkey="otherColor" value="${q.otherColor||''}"/><span class="quality-unit">%</span></div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderQCRows(rows) {
+  const r = rows || [{size:'70',expan:'43'},{size:'71',expan:'42.5'},{size:'70',expan:'43'}];
+  return r.map((row,i) => `
+    <tr>
+      <td><input type="number" value="${row.size}" onchange="updateQCRow(this,${i},'size')" data-qkey="qcRows"/></td>
+      <td><input type="number" value="${row.expan}" onchange="updateQCRow(this,${i},'expan')" data-qkey="qcRows"/></td>
+    </tr>`).join('');
+}
+
+function addQCRow(idx) {
+  const ct = state.containers[idx];
+  if (!ct.quality.qcRows) ct.quality.qcRows = [];
+  ct.quality.qcRows.push({size:'',expan:''});
+  const tbody = document.querySelector(`#qtable-${idx} tbody`);
+  const tr = document.createElement('tr');
+  const i = ct.quality.qcRows.length - 1;
+  tr.innerHTML = `<td><input type="number" onchange="updateQCRow(this,${i},'size')"/></td><td><input type="number" onchange="updateQCRow(this,${i},'expan')"/></td>`;
+  tbody.appendChild(tr);
+}
+
+function updateQCRow(el, i, key) {
+  const idx = state.currentCtIdx;
+  const ct = state.containers[idx];
+  if (!ct.quality.qcRows) ct.quality.qcRows = [];
+  if (!ct.quality.qcRows[i]) ct.quality.qcRows[i] = {};
+  ct.quality.qcRows[i][key] = el.value;
+}
+
+function saveQuality() {
+  saveCurrentQualityTab();
+  // Verify each container has its own quality object saved
+  state.containers.forEach((ct, i) => {
+    if (!ct.quality) ct.quality = {};
+  });
+  document.getElementById('tab2').classList.add('done');
+  goStep(3);
+}
+
+// ========================
+// STEP 4 — DESPACHO & FOTOS
+// ========================
+function renderDespachoForms() {
+  const n = state.containers.length;
+
+  const tabs = document.getElementById('ct-tabs-despacho');
+  tabs.innerHTML = state.containers.map((ct, i) => {
+    const label = ct.id ? `<span style="font-size:9px;opacity:0.7;display:block;line-height:1.2">CONTAINER N°</span>${ct.id}` : `<span style="font-size:9px;opacity:0.7;display:block;line-height:1.2">CONTAINER N°</span>CT-${i+1}`;
+    return `<button class="ct-tab ${i===0?'active':''}" id="dtab-${i}" onclick="switchDespachoTab(${i})" style="text-align:left;line-height:1.4">${label}</button>`;
+  }).join('');
+
+  const forms = document.getElementById('despacho-forms');
+  forms.innerHTML = state.containers.map((ct, i) => `
+    <div id="dform-${i}" style="display:${i===0?'block':'none'}">
+      ${renderDespachoFields(i)}
+    </div>
+  `).join('');
+}
+
+function switchDespachoTab(idx) {
+  saveCurrentDespachoTab();
+  state.currentCtIdx = idx;
+  document.querySelectorAll('#ct-tabs-despacho .ct-tab').forEach((t,i) => t.classList.toggle('active', i===idx));
+  document.querySelectorAll('[id^=dform-]').forEach((f,i) => f.style.display = i===idx?'block':'none');
+}
+
+function saveCurrentDespachoTab() {
+  const idx = state.currentCtIdx;
+  const ct = state.containers[idx];
+  if (!ct) return;
+  const form = document.getElementById('dform-'+idx);
+  if (!form) return;
+  form.querySelectorAll('[data-dkey]').forEach(el => {
+    if (el.type === 'checkbox') ct.despacho[el.dataset.dkey] = el.checked;
+    else ct.despacho[el.dataset.dkey] = el.value;
+  });
+}
+
+function renderDespachoFields(idx) {
+  const ct = state.containers[idx];
+  const d = ct.despacho || {};
+  return `
+    <div class="card">
+      <div class="card-header"><span class="card-title">Datos de Contenedor — ${ct.id||'CT-'+(idx+1)}</span></div>
+      <div class="card-body">
+        <div class="form-grid form-grid-3">
+          <div class="form-field">
+            <label>Contenedor N°</label>
+            <input type="text" data-dkey="containerId" value="${ct.id||''}" placeholder="MSDU 286839-0" oninput="updateCtId(${idx},this.value)"/>
+          </div>
+          <div class="form-field">
+            <label>Fecha de Carga</label>
+            <input type="date" data-dkey="fechaCarga" value="${d.fechaCarga||''}"/>
+          </div>
+          <div class="form-field">
+            <label>Fecha Inspección Vacío</label>
+            <input type="date" data-dkey="fechaVacio" value="${d.fechaVacio||''}"/>
+          </div>
+          <div class="form-field">
+            <label>Horario Inicio Carga</label>
+            <input type="time" data-dkey="horStart" value="${d.horStart||''}"/>
+          </div>
+          <div class="form-field">
+            <label>Horario Fin Carga</label>
+            <input type="time" data-dkey="horEnd" value="${d.horEnd||''}"/>
+          </div>
+          <div class="form-field">
+            <label>Fumigado</label>
+            <select data-dkey="fumigated">
+              <option value="SI" ${d.fumigated!=='NO'?'selected':''}>SI</option>
+              <option value="NO" ${d.fumigated==='NO'?'selected':''}>NO</option>
+            </select>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="form-grid form-grid-2">
+          <div class="form-field">
+            <label>Precinto Curcija</label>
+            <input type="text" data-dkey="sealCurcija" value="${d.sealCurcija||''}" placeholder="005113" style="font-family:var(--mono);letter-spacing:0.1em"/>
+          </div>
+          <div class="form-field">
+            <label>Precinto Aduana</label>
+            <input type="text" data-dkey="sealAduana" value="${d.sealAduana||''}" placeholder="BAJ70668" style="font-family:var(--mono);letter-spacing:0.1em"/>
+          </div>
+          <div class="form-field">
+            <label>Gross KG (Camión)</label>
+            <input type="text" data-dkey="truckGross" value="${d.truckGross||''}" placeholder="39.340"/>
+          </div>
+          <div class="form-field">
+            <label>Tare KG (Camión)</label>
+            <input type="text" data-dkey="truckTare" value="${ct.tara||d.truckTare||''}" placeholder="14.040"/>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="card-title">Fotos — ${ct.id||'CT-'+(idx+1)}</span></div>
+      <div class="card-body">
+
+        <div style="font-family:var(--mono);font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">Hoja 1 — Inspección vacío <span style="color:var(--text3);font-weight:normal">(grilla 2×2)</span></div>
+        <div class="photo-grid" style="grid-template-columns:1fr 1fr">
+          ${photoSlot(idx,'vacioExt','Lateral\nContenedor')}
+          ${photoSlot(idx,'vacioInt','Puerta Cerrada\nContenedor')}
+          ${photoSlot(idx,'vacioPlate','Puerta Abierta\nVacía Contenedor')}
+          ${photoSlot(idx,'vacioDoc','CSC\nApproval')}
+        </div>
+
+        <div style="font-family:var(--mono);font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;margin:16px 0 8px">Hoja 2 — Inspección carga <span style="color:var(--text3);font-weight:normal">(4 fotos + 1 foto precinto)</span></div>
+        <div class="photo-grid" style="grid-template-columns:1fr 1fr">
+          ${photoSlot(idx,'cargaFront','Carga\nFrontal')}
+          ${photoSlot(idx,'cargaSide','Carga\nLateral')}
+          ${photoSlot(idx,'cargaPrecinto','Precinto\n(junto a seals)')}
+          ${photoSlot(idx,'cargaSample','Muestra\nProducto')}
+        </div>
+        <div style="margin-top:8px">
+          ${photoSlot(idx,'sealPhoto','Foto Precinto\n(sección SEALS →)')}
+        </div>
+
+        <div style="font-family:var(--mono);font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;margin:16px 0 8px">Hoja 3 — Quality report <span style="color:var(--text3);font-weight:normal">(Packing + Marks + 2× Product)</span></div>
+        <div class="photo-grid" style="grid-template-columns:1fr 1fr">
+          ${photoSlot(idx,'qPacking','Foto\nPacking')}
+          ${photoSlot(idx,'qMarks','Foto\nMarks')}
+          ${photoSlot(idx,'qProduct1','Product\n(foto 1)')}
+          ${photoSlot(idx,'qProduct2','Product\n(foto 2)')}
+        </div>
+
+      </div>
+    </div>
+    </div>
+  `;
+}
+
+function photoSlot(ctIdx, key, label) {
+  const ct = state.containers[ctIdx];
+  const photos = ct.despacho.photos || {};
+  const hasPhoto = !!photos[key];
+  return `
+    <div class="photo-slot" id="pslot-${ctIdx}-${key}">
+      <input type="file" accept="image/*" capture="environment" onchange="handlePhoto(${ctIdx},'${key}',this)"/>
+      ${hasPhoto ? `<img src="${photos[key]}" alt="${label}"/>` : ''}
+      <span class="photo-slot-icon">${hasPhoto?'':'📷'}</span>
+      <span class="photo-slot-label">${label.replace('\n','<br/>')}</span>
+      ${hasPhoto ? `<button class="photo-remove" onclick="removePhoto(event,${ctIdx},'${key}')">✕</button>` : ''}
+    </div>`;
+}
+
+function handlePhoto(ctIdx, key, input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    if (!state.containers[ctIdx].despacho.photos) state.containers[ctIdx].despacho.photos = {};
+    state.containers[ctIdx].despacho.photos[key] = e.target.result;
+    // Update slot
+    const slot = document.getElementById(`pslot-${ctIdx}-${key}`);
+    if (slot) {
+      let img = slot.querySelector('img');
+      if (!img) { img = document.createElement('img'); slot.appendChild(img); }
+      img.src = e.target.result;
+      slot.querySelector('.photo-slot-icon').style.display = 'none';
+      let rm = slot.querySelector('.photo-remove');
+      if (!rm) { rm = document.createElement('button'); rm.className = 'photo-remove'; rm.textContent = '✕'; rm.onclick = (ev) => removePhoto(ev, ctIdx, key); slot.appendChild(rm); }
+      rm.style.display = 'flex';
+    }
+    showToast('Foto agregada ✓');
+  };
+  reader.readAsDataURL(file);
+}
+
+function removePhoto(e, ctIdx, key) {
+  e.stopPropagation();
+  delete state.containers[ctIdx].despacho.photos[key];
+  const slot = document.getElementById(`pslot-${ctIdx}-${key}`);
+  if (slot) {
+    const img = slot.querySelector('img'); if (img) img.remove();
+    slot.querySelector('.photo-slot-icon').style.display = '';
+    const rm = slot.querySelector('.photo-remove'); if (rm) rm.style.display = 'none';
+  }
+}
+
+function updateCtId(idx, val) {
+  state.containers[idx].id = val;
+  const newLabel = val
+    ? `<span style="font-size:9px;opacity:0.7;display:block;line-height:1.2">CONTAINER N°</span>${val}`
+    : `<span style="font-size:9px;opacity:0.7;display:block;line-height:1.2">CONTAINER N°</span>CT-${idx+1}`;
+  const tab = document.getElementById('dtab-'+idx);
+  if (tab) tab.innerHTML = newLabel;
+  const qtab = document.getElementById('qtab-'+idx);
+  if (qtab) qtab.innerHTML = newLabel;
+}
+
+function saveDespacho() {
+  saveCurrentDespachoTab();
+  document.getElementById('tab3').classList.add('done');
+  goStep(4);
+}
+
+// ========================
+// STEP 5 — SUMMARY & PDF
+// ========================
+function renderSummary() {
+  const o = state.orden;
+  const n = state.containers.length;
+
+  // Stats
+  document.getElementById('summary-stats').innerHTML = `
+    <div class="stat-box"><div class="stat-val">${n}</div><div class="stat-lbl">Contenedores</div></div>
+    <div class="stat-box"><div class="stat-val">${(parseInt(o.bags)||0) * n}</div><div class="stat-lbl">Bolsas totales</div></div>
+    <div class="stat-box"><div class="stat-val">${o.vessel||'—'}</div><div class="stat-lbl">Buque</div></div>
+    <div class="stat-box"><div class="stat-val">${o.destino||'—'}</div><div class="stat-lbl">Destino</div></div>
+  `;
+
+  // Table
+  const tbody = document.getElementById('tbody-summary');
+  tbody.innerHTML = state.containers.map((ct, i) => {
+    const d = ct.despacho || {};
+    const q = ct.quality || {};
+    const photoCount = Object.keys(d.photos||{}).length;
+    const hasData = ct.id || ct.chofer;
+    const defStr = q.totalDefects ? q.totalDefects+'%' : (q.size ? q.size : '—');
+    const netKg = d.truckGross && d.truckTare ? (parseFloat(String(d.truckGross).replace(',','.')) - parseFloat(String(d.truckTare).replace(',','.'))).toFixed(0) + ' kg' : '—';
+    return `
+      <tr>
+        <td><span class="badge badge-accent" style="font-size:11px">${ct.id||('CT-'+(i+1))}</span></td>
+        <td>${ct.chofer||'—'}</td>
+        <td style="font-family:var(--mono);font-size:11px">${d.fechaCarga||'—'}</td>
+        <td style="font-family:var(--mono)">${netKg}</td>
+        <td style="font-family:var(--mono)">${defStr}</td>
+        <td><span class="badge ${photoCount>0?'badge-green':'badge-yellow'}">${photoCount} fotos</span></td>
+        <td><span class="badge ${hasData?'badge-green':'badge-yellow'}">${hasData?'Listo':'Incompleto'}</span></td>
+        <td><button class="btn btn-ghost btn-sm" onclick="exportPDF(${i})">⬇ PDF</button></td>
+      </tr>`;
+  }).join('');
+}
+
+// ========================
+// PDF GENERATION
+// ========================
+function exportAllPDFs() {
+  state.containers.forEach((ct, i) => {
+    setTimeout(() => exportPDF(i), i * 600);
+  });
+}
+
+function exportPDF(idx) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const ct = state.containers[idx];
+  const o = state.orden;
+  const d = ct.despacho || {};
+  const q = ct.quality || {};
+
+  const W = 210, H = 297;
+  const ml = 15, mr = 15, mt = 20;
+
+  function header(doc, pageNum, total) {
+    // Top bar
+    doc.setFillColor(28, 27, 24);
+    doc.rect(0, 0, W, 12, 'F');
+    doc.setTextColor(242, 240, 235);
+    doc.setFontSize(8);
+    doc.setFont('helvetica', 'bold');
+    doc.text('CURCIJA S.A.', ml, 8);
+    doc.setFont('helvetica', 'normal');
+    doc.text(`CJ-GPTA-F07-01  |  Pág. ${pageNum}/${total}`, W - mr, 8, {align:'right'});
+    doc.setTextColor(191, 74, 10);
+    doc.rect(0, 12, W, 1, 'F');
+    doc.setTextColor(28, 27, 24);
+  }
+
+  function sectionTitle(doc, y, txt) {
+    doc.setFillColor(236, 234, 227);
+    doc.rect(ml, y, W - ml - mr, 7, 'F');
+    doc.setFontSize(9);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(28, 27, 24);
+    doc.text(txt, W/2, y + 5, {align:'center'});
+    return y + 10;
+  }
+
+  function field(doc, x, y, label, value, w) {
+    doc.setFontSize(7);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(100, 100, 90);
+    doc.text(label.toUpperCase(), x, y);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(28, 27, 24);
+    doc.setFontSize(9);
+    doc.text(String(value || '—'), x, y + 4.5);
+  }
+
+  function hline(doc, y) {
+    doc.setDrawColor(212, 209, 199);
+    doc.setLineWidth(0.3);
+    doc.line(ml, y, W - mr, y);
+  }
+
+  function infoGrid(doc, y, items, cols) {
+    const colW = (W - ml - mr) / cols;
+    items.forEach((item, i) => {
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      field(doc, ml + col * colW, y + row * 12, item[0], item[1]);
+    });
+    return y + Math.ceil(items.length / cols) * 12;
+  }
+
+  // ---- PAGE 1: EMPTY INSPECTION ----
+  header(doc, 1, 3);
+  let y = 18;
+
+  y = sectionTitle(doc, y, 'REPORT OF CONTAINERS INSPECTION — (EMPTY)');
+
+  y = infoGrid(doc, y, [
+    ['Lot Number', o.lot || o.orden],
+    ['Nº REF', o.ref],
+    ['Executive Office', 'Buenos Aires - Argentina'],
+    ['Terminal Port', o.port || 'EXOLGAN'],
+    ['Date', d.fechaVacio || ''],
+    ['Exporter', 'CURCIJA SA'],
+    ['Destination', o.destino],
+    ['Vessel', o.vessel],
+    ['Container N°', ct.id],
+    ['Loading Location', o.planta],
+  ], 3);
+
+  hline(doc, y); y += 4;
+
+  // Container specs
+  doc.setFontSize(8);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(100,100,90);
+  doc.text('SPECS', ml, y + 3);
+  y += 6;
+  const specs = [['SIZE', '20 x DC'], ['GROSS', '30.480 KG'], ['TARE', ct.tara ? ct.tara+' KG' : '2.100 KG'], ['NET', '28.380 KG'], ['MT CUB', '33,2']];
+  specs.forEach((s, i) => {
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(7); doc.setTextColor(130,127,120);
+    doc.text(s[0], ml + i * 38, y);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(28,27,24);
+    doc.text(s[1], ml + i * 38, y + 4.5);
+  });
+  y += 12;
+
+  hline(doc, y); y += 4;
+
+  // Driver details
+  y = infoGrid(doc, y, [
+    ['Transport Company', 'EL NAVEGANTE'],
+    ['Truck Plate', ct.tractor],
+    ['Semi Plate', ct.semi],
+    ['Driver Full Name', ct.chofer],
+    ['Driver ID', ct.dni],
+    ['Phone', ct.telefono||''],
+  ], 3);
+
+  hline(doc, y); y += 6;
+
+  // Suitable for loading
+  doc.setFontSize(9);
+  doc.setFont('helvetica', 'bold');
+  doc.text('SUITABLE FOR LOADING', ml, y);
+  doc.setFillColor(191, 74, 10);
+  doc.rect(ml + 52, y - 4, 5, 5, 'F');
+  doc.setTextColor(100,100,90);
+  doc.setFont('helvetica','normal');
+  doc.text('NOT SUITABLE FOR LOADING', ml + 62, y);
+  doc.setDrawColor(180,178,170);
+  doc.setLineWidth(0.5);
+  doc.rect(ml + 114, y - 4, 5, 5);
+  y += 10;
+
+  // Photos vacío — 2x2 grid
+  const photosVacio = [d.photos?.vacioExt, d.photos?.vacioInt, d.photos?.vacioPlate, d.photos?.vacioDoc];
+  const hasVacioPhotos = photosVacio.some(Boolean);
+  if (hasVacioPhotos) {
+    hline(doc, y); y += 3;
+    doc.setFontSize(7); doc.setFont('helvetica','bold'); doc.setTextColor(100,100,90);
+    doc.text('FOTOS — INSPECCIÓN VACÍO', ml, y + 3); y += 7;
+    const pw = (W - ml - mr - 3) / 2;
+    const ph = pw * 0.72;
+    photosVacio.forEach((photo, i) => {
+      if (!photo) return;
+      const col = i % 2, row = Math.floor(i / 2);
+      try { doc.addImage(photo, 'JPEG', ml + col*(pw+3), y + row*(ph+3), pw, ph); } catch(e){}
+    });
+    y += 2 * (ph + 3) + 3;
+  }
+
+  // Disclaimer
+  doc.setFontSize(6.5); doc.setFont('helvetica','italic'); doc.setTextColor(130,127,120);
+  const disc = 'We here mention our findings at time and place of our inspection, no responsibility is accepted for what may happen to the holds after our present inspection.';
+  doc.text(disc, ml, H - 20, {maxWidth: W - ml - mr});
+
+  // Footer
+  doc.setFontSize(7); doc.setFont('helvetica','normal'); doc.setTextColor(160,157,150);
+  doc.text('Av. Leandro N Alem 1050 Floor 8 | (C1001AAS) Buenos Aires - Argentina  |  Tel. 54-11-43138343  |  www.curcijasa.com.ar', W/2, H - 10, {align:'center'});
+
+  // ---- PAGE 2: LOADING INSPECTION ----
+  doc.addPage();
+  header(doc, 2, 3);
+  y = 18;
+
+  y = sectionTitle(doc, y, 'REPORT OF CONTAINERS INSPECTION — (LOADING)');
+
+  y = infoGrid(doc, y, [
+    ['Lot Number', o.lot || o.orden],
+    ['Nº REF', o.ref],
+    ['Terminal Port', o.port || 'EXOLGAN'],
+    ['Date', d.fechaCarga || ''],
+    ['Exporter', 'CURCIJA SA'],
+    ['Destination', o.destino],
+    ['Container N°', ct.id],
+    ['Vessel', o.vessel],
+    ['Loading Location', o.planta],
+  ], 3);
+
+  hline(doc, y); y += 4;
+
+  // Loading times & product
+  y = infoGrid(doc, y, [
+    ['Loading Starts', d.horStart || ''],
+    ['Loading Ends', d.horEnd || ''],
+    ['Product', o.producto],
+    ['Packing', o.packing],
+    ['Quantity', `${o.bags||''} BAGS x ${o.kgbag||''} KG`],
+  ], 3);
+
+  hline(doc, y); y += 4;
+
+  // Truck data
+  const truckGross = parseFloat(String(d.truckGross||'0').replace(',','.')) || 0;
+  const truckTare = parseFloat(String(d.truckTare||ct.tara||'0').replace(',','.')) || 0;
+  const truckNet = truckGross && truckTare ? (truckGross - truckTare).toFixed(0) : '';
+
+  y = infoGrid(doc, y, [
+    ['Truck Gross Weight', d.truckGross ? d.truckGross + ' KGS' : ''],
+    ['Truck Tare', (d.truckTare||ct.tara) + ' KGS'],
+    ['Truck Net', truckNet ? truckNet + ' KGS' : ''],
+  ], 3);
+
+  hline(doc, y); y += 4;
+
+  // Seals — with seal photo to the right
+  const sealPhotoImg = d.photos?.sealPhoto;
+  const sealAreaH = 28; // height reserved for both seal rows
+  const sealTextX = ml;
+  const sealPhotoW = sealPhotoImg ? 35 : 0;
+  const sealPhotoX = W - mr - sealPhotoW;
+
+  doc.setFontSize(8); doc.setFont('helvetica','bold'); doc.setTextColor(28,27,24);
+  doc.text('SEALS', sealTextX, y + 3);
+  const sealStartY = y + 7;
+
+  doc.setFontSize(7); doc.setFont('helvetica','bold'); doc.setTextColor(100,100,90);
+  doc.text('CURCIJA:', sealTextX, sealStartY + 3);
+  doc.setFont('courier','bold'); doc.setFontSize(10); doc.setTextColor(28,27,24);
+  const sc = String(d.sealCurcija||'').toUpperCase();
+  sc.split('').forEach((ch, i) => {
+    doc.setFillColor(236,234,227); doc.rect(sealTextX+22 + i*9, sealStartY-2, 8, 7, 'F');
+    doc.setDrawColor(212,209,199); doc.rect(sealTextX+22 + i*9, sealStartY-2, 8, 7);
+    doc.text(ch, sealTextX+22 + i*9 + 4, sealStartY + 3.5, {align:'center'});
+  });
+
+  doc.setFontSize(7); doc.setFont('helvetica','bold'); doc.setTextColor(100,100,90);
+  doc.text('CUSTOMS:', sealTextX, sealStartY + 15);
+  doc.setFont('courier','bold'); doc.setFontSize(10); doc.setTextColor(28,27,24);
+  const sa = String(d.sealAduana||'').toUpperCase();
+  sa.split('').forEach((ch, i) => {
+    doc.setFillColor(236,234,227); doc.rect(sealTextX+22 + i*9, sealStartY+10, 8, 7, 'F');
+    doc.setDrawColor(212,209,199); doc.rect(sealTextX+22 + i*9, sealStartY+10, 8, 7);
+    doc.text(ch, sealTextX+22 + i*9 + 4, sealStartY + 15.5, {align:'center'});
+  });
+
+  // Seal photo — right side
+  if (sealPhotoImg) {
+    try { doc.addImage(sealPhotoImg, 'JPEG', sealPhotoX, sealStartY - 2, sealPhotoW, sealAreaH); } catch(e){}
+  }
+
+  y = sealStartY + sealAreaH + 2;
+
+  // Fumigation
+  hline(doc, y); y += 4;
+  doc.setFontSize(8); doc.setFont('helvetica','bold'); doc.setTextColor(100,100,90);
+  doc.text('FUMIGATION', ml, y + 3);
+  if (d.fumigated !== 'NO') {
+    doc.setFillColor(191, 74, 10);
+    doc.rect(ml + 30, y - 1, 5, 5, 'F');
+    doc.setTextColor(28,27,24); doc.setFont('helvetica','normal');
+    doc.text('FUMIGATED', ml + 37, y + 3);
+  } else {
+    doc.setFillColor(191, 74, 10);
+    doc.rect(ml + 68, y - 1, 5, 5, 'F');
+    doc.setTextColor(28,27,24); doc.setFont('helvetica','normal');
+    doc.text('NOT FUMIGATED', ml + 75, y + 3);
+  }
+  y += 12;
+
+  // Photos carga — 2x2
+  const photosCarga = [d.photos?.cargaFront, d.photos?.cargaSide, d.photos?.cargaPrecinto, d.photos?.cargaSample];
+  const hasCargaPhotos = photosCarga.some(Boolean);
+  if (hasCargaPhotos) {
+    hline(doc, y); y += 3;
+    const pw2 = (W - ml - mr - 3) / 2;
+    const ph2 = pw2 * 0.72;
+    photosCarga.forEach((photo, i) => {
+      if (!photo) return;
+      const col = i % 2, row = Math.floor(i / 2);
+      try { doc.addImage(photo, 'JPEG', ml + col*(pw2+3), y + row*(ph2+3), pw2, ph2); } catch(e){}
+    });
+    y += 2 * (ph2 + 3) + 3;
+  }
+
+  doc.setFontSize(7); doc.setFont('helvetica','normal'); doc.setTextColor(160,157,150);
+  doc.text('Av. Leandro N Alem 1050 Floor 8 | (C1001AAS) Buenos Aires - Argentina  |  Tel. 54-11-43138343  |  www.curcijasa.com.ar', W/2, H - 10, {align:'center'});
+
+  // ---- PAGE 3: QUALITY REPORT ----
+  doc.addPage();
+  header(doc, 3, 3);
+  y = 18;
+
+  y = sectionTitle(doc, y, 'REPORT OF CONTAINERS INSPECTION — (LOADING)');
+
+  y = infoGrid(doc, y, [
+    ['Lot Number', o.lot || o.orden],
+    ['Nº REF', o.ref],
+    ['Date', d.fechaCarga || ''],
+    ['Destination', o.destino],
+    ['Container N°', ct.id],
+    ['Vessel', o.vessel],
+  ], 3);
+
+  y = sectionTitle(doc, y, 'QUALITY REPORT');
+
+  if (state.qualityTemplate === 'maiz') {
+    const fields = [
+      ['SIZE', q.size],
+      ['STRANGE MATTER', q.strangeMatter, '%'],
+      ['FULLY STAINED GRAINS', q.fullStained, '%'],
+      ['SLIGHTLY STAINED GRAINS', q.slightStained, '%'],
+      ['EXPANSION', q.expansion],
+      ['MOISTURE', q.moisture, '%'],
+      ['EXPLOSION', q.explosion, '%'],
+      ['SIZE (Units x 10 gr)', q.sizeUnits],
+    ];
+    fields.forEach(([lbl, val, unit]) => {
+      doc.setFontSize(9); doc.setFont('helvetica','bold'); doc.setTextColor(28,27,24);
+      doc.text(lbl, ml + 10, y + 4);
+      doc.setFillColor(242,240,235);
+      doc.rect(ml + 90, y, 25, 7, 'F');
+      doc.setDrawColor(200,198,192); doc.rect(ml + 90, y, 25, 7);
+      doc.setFont('helvetica','normal');
+      doc.text(String(val||''), ml + 113, y + 5, {align:'right'});
+      if (unit) { doc.setTextColor(160,157,150); doc.text(unit, ml + 120, y + 5); }
+      y += 9;
+    });
+
+    // QC Table
+    if (q.qcRows && q.qcRows.length > 0) {
+      y += 4;
+      doc.setFontSize(8); doc.setFont('helvetica','bold'); doc.setTextColor(100,100,90);
+      doc.text('QUALITY CONTROL — PER 100 BAGS', W - mr - 70, y); y += 5;
+      const tx = W - mr - 60;
+      doc.setFillColor(236,234,227);
+      doc.rect(tx, y, 60, 6, 'F');
+      doc.setTextColor(28,27,24); doc.setFontSize(7);
+      doc.text('SIZE', tx + 15, y + 4, {align:'center'});
+      doc.text('EXPAN.', tx + 45, y + 4, {align:'center'});
+      y += 6;
+      q.qcRows.forEach(row => {
+        doc.setFontSize(8); doc.setFont('helvetica','normal');
+        doc.setDrawColor(212,209,199); doc.setLineWidth(0.2);
+        doc.line(tx, y+6, tx+60, y+6);
+        doc.text(String(row.size||''), tx + 15, y + 4.5, {align:'center'});
+        doc.text(String(row.expan||''), tx + 45, y + 4.5, {align:'center'});
+        y += 6;
+      });
+    }
+  } else {
+    // Arvejas template
+    const fields = [
+      ['TOTAL DEFECTS', q.totalDefects, '%'],
+      ['SPLIT GRAINS', q.splitGrains, '%'],
+      ['GRAINS OF ANOTHER COLOR', q.otherColor, '%'],
+    ];
+    fields.forEach(([lbl, val, unit]) => {
+      doc.setFontSize(10); doc.setFont('helvetica','bold'); doc.setTextColor(28,27,24);
+      doc.text(lbl, ml + 10, y + 5);
+      doc.setFillColor(242,240,235);
+      doc.rect(ml + 100, y, 25, 8, 'F');
+      doc.setDrawColor(200,198,192); doc.rect(ml + 100, y, 25, 8);
+      doc.setFont('courier','bold'); doc.setFontSize(11);
+      doc.text(String(val||''), ml + 123, y + 6, {align:'right'});
+      y += 11;
+    });
+  }
+
+  y += 6;
+
+  // Page 3 photos: Packing, Marks, Product x2 — 2x2 grid
+  hline(doc, y); y += 3;
+  const pw3 = (W - ml - mr - 3) / 2;
+  const ph3 = pw3 * 0.72;
+
+  // Row 1: Packing (left) + Marks (right)
+  const packingPhoto = d.photos?.qPacking;
+  const marksPhoto = d.photos?.qMarks;
+  const prod1Photo = d.photos?.qProduct1;
+  const prod2Photo = d.photos?.qProduct2;
+
+  // Labels
+  doc.setFontSize(7); doc.setFont('helvetica','bold'); doc.setTextColor(100,100,90);
+  if (packingPhoto || marksPhoto || prod1Photo || prod2Photo) {
+    doc.text('PACKING', ml, y + 3);
+    doc.text('MARKS', ml + pw3 + 3, y + 3);
+    y += 6;
+    if (packingPhoto) { try { doc.addImage(packingPhoto, 'JPEG', ml, y, pw3, ph3); } catch(e){} }
+    if (marksPhoto) { try { doc.addImage(marksPhoto, 'JPEG', ml + pw3 + 3, y, pw3, ph3); } catch(e){} }
+    y += ph3 + 4;
+    doc.text('PRODUCT', ml, y + 3);
+    y += 6;
+    if (prod1Photo) { try { doc.addImage(prod1Photo, 'JPEG', ml, y, pw3, ph3); } catch(e){} }
+    if (prod2Photo) { try { doc.addImage(prod2Photo, 'JPEG', ml + pw3 + 3, y, pw3, ph3); } catch(e){} }
+    y += ph3 + 4;
+  }
+
+  // Disclaimer
+  doc.setFontSize(6.5); doc.setFont('helvetica','italic'); doc.setTextColor(130,127,120);
+  doc.text('We here mention our findings at time and place of our inspection, no responsibility is accepted for what may happen to the holds after our present inspection.', ml, H - 16, {maxWidth: W - ml - mr});
+  doc.setFontSize(7); doc.setFont('helvetica','normal'); doc.setTextColor(160,157,150);
+  doc.text('Av. Leandro N Alem 1050 Floor 8 | (C1001AAS) Buenos Aires - Argentina  |  Tel. 54-11-43138343  |  www.curcijasa.com.ar', W/2, H - 10, {align:'center'});
+
+  // Save
+  const filename = `Curcija_${(ct.id||('CT'+(idx+1))).replace(/\s/g,'_')}_Lot${o.lot||o.orden}.pdf`;
+  doc.save(filename);
+  showToast(`PDF generado: ${filename}`);
+}
+
+// ========================
+// UTILS
+// ========================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// Nav tab handlers — desktop
+document.addEventListener('DOMContentLoaded', () => {
+  // Init panels via JS
+  for (let i = 0; i < 5; i++) {
+    const panel = document.getElementById('panel' + i);
+    if (panel) panel.style.display = i === 0 ? 'block' : 'none';
+  }
+
+  // Desktop tab clicks
+  document.querySelectorAll('.step-tab').forEach((tab) => {
+    const step = parseInt(tab.dataset.step);
+    tab.addEventListener('click', () => goStep(step));
+    tab.addEventListener('touchend', (e) => {
+      e.preventDefault();
+      goStep(step);
+    }, { passive: false });
+  });
+});
+</script>
+</body>
+</html>
